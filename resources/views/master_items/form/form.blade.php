@@ -48,6 +48,20 @@
         </select>
     </div>
 
+    <div class="form-group">
+        <label>Foto</label>
+        <div class="card-body">
+            <form action="/upload" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="mb-3">
+                    <label class="form-label">Pilih File</label>
+                    <input type="file" name="file" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-primary">Upload</button>
+            </form>
+        </div>
+    <div>
+
     <button class="btn btn-primary mt-3">Submit</button>
 
 </form>

@@ -1,7 +1,8 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Exports\MasterItemExport;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Models\MasterItem;
 use Illuminate\Http\Request;
 
@@ -9,8 +10,20 @@ class MasterItemsController extends Controller
 {
     public function index()
     {
-        return view('master_items.index.index');
+        $dbmasterItems = MasterItem::all();
+        return view('master_items.index.index', compact('dbmasterItems'));
     }
+
+    public function export_excel()
+	{
+		return Excel::download(new MasterItemExport, 'masterItem.xlsx');
+	}
+
+    // public function export()
+    // {
+    //     $dbmasterItems = MasterItem::all();
+    //     return view('master_items.index.index', compact('dbmasterItems'));
+    // }
 
     public function search(Request $request)
     {
@@ -54,6 +67,14 @@ class MasterItemsController extends Controller
 
     public function formSubmit(Request $request, $method, $id = 0)
     {
+        //  $request->validate([
+        //     'file' => 'required|mimes:jpg,jpeg,png,pdf|max:2048'
+        // ]);
+        // $path = $request->file('file')->store('uploads', 'public');
+
+        // $dbmasterItems= MasterItem::All;
+        
+
         if ($method == 'new') {
             $data_item = new MasterItem;
             $kode = MasterItem::count('id');
@@ -65,12 +86,23 @@ class MasterItemsController extends Controller
             $kode = $data_item->kode;
         }
 
+        // $harga_jual=harga_beli*0,05;
+
         $data_item->nama = $request->nama;
         $data_item->harga_beli = $request->harga_beli;
         $data_item->laba = $request->laba;
         $data_item->kode = $kode;
         $data_item->supplier = $request->supplier;
         $data_item->jenis = $request->jenis;
+
+        // $file = $request->foto;
+        // $fileName = $request->nama .'.' . $file->extension();
+        // $file->move(public_path('foto'), $fileName);
+        if ($request->hasFile('image_name')) {
+            $imageName = time().'.'.$request->image_name->extension();
+            $doctor->image_name=  $imageName;
+            $request->image_name->storeAs('profilephotos', $imageName,'public');
+        }
         $data_item->save();
 
         return redirect('master-items');
